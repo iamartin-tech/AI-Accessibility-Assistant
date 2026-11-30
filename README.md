@@ -1,285 +1,338 @@
+
 # JARVIS Document Assistant
 
 ## Project Overview
 
-JARVIS Document Assistant is a Python-based accessibility application designed to help users interact with stored text documents through voice commands and keyboard input.
+JARVIS is a Python-based, voice- and keyboard-accessible document management application. It allows users to store, import, organize, search, display, read aloud, export, and delete text documents through a console interface.
 
-The application uses speech recognition to interpret spoken commands and text-to-speech technology to provide audible responses. Users can access stored documents, listen to their contents, and interact with the program without relying entirely on a keyboard.
-
-The project demonstrates how Python, speech recognition, and document management can be combined to create an accessible application.
+The application was expanded for the COSC 4272 Senior Assessment AI-Assisted Software Development Project. The project demonstrates the use of artificial intelligence throughout requirements analysis, software design, implementation, debugging, testing, and documentation.
 
 ## Features
 
-- Continuous listening for the "Jarvis" wake word
-- Voice-command recognition
-- Keyboard input as an alternative to voice commands
-- Text-to-speech responses
-- Reading stored documents aloud
-- JSON-based document storage
-- Document creation, import, selection, display, and deletion
-- Help commands and accessibility status reporting
-- Voice commands for exiting the application using the wake word
-- Document selection by name or displayed number
+- Voice commands using the wake word **Jarvis**.
+- Keyboard commands as an alternative to voice input.
+- Text-to-speech document reading and spoken feedback.
+- Manual document entry and UTF-8 text file import.
+- Document listing, selection, display, and deletion.
+- Case-insensitive search by document name or content.
+- Plain-text document export with overwrite confirmation.
+- Persistent local JSON document storage.
+- Automatic backup recovery and preservation of damaged storage files before replacement.
+- Input validation, error handling, and accessibility status reporting.
 
 ## Technologies Used
 
-- Python 3.10+
-- SpeechRecognition
-- pyttsx3
-- JSON
-- Microphone and audio-output support
-- Eclipse IDE with PyDev
-- Native operating-system text-to-speech support
+| Technology | Purpose |
+|---|---|
+| Python 3.12.10 | Recommended development and execution environment |
+| SpeechRecognition 3.14.3 | Speech recognition through Google's recognition service |
+| PyAudio 0.2.14 | Microphone audio input |
+| pyttsx3 2.99 | Fallback text-to-speech engine |
+| Native operating system speech | Windows System.Speech, macOS say, or Linux eSpeak when available |
+| JSON | Persistent document storage |
+| unittest | Automated software testing |
+| Eclipse / PyDev | Development environment |
+| GitHub | Version control and project documentation |
+| ChatGPT | AI-assisted software development |
 
-## Prerequisites
+## Installation and Setup
 
-Before running the application, ensure that you have:
+### Prerequisites
 
-- Python 3.10 or newer
-- An internet connection for online speech recognition
-- A microphone for voice commands
-- Speakers or headphones for audio responses
-- The required Python dependencies
+- Python 3.12 (Python 3.12.10 was used for development).
+- Git, or the ability to download and extract a ZIP file from GitHub.
+- Internet access for dependency installation and voice recognition.
+- A microphone for voice input (optional for keyboard operation).
+- Speakers or headphones for spoken output.
 
-Keyboard input can be used when voice interaction is unavailable.
+Python 3.12 is recommended because PyAudio installation encountered a PortAudio build error under Python 3.14 on Windows.
 
-## Installation Instructions
+### Windows — Command Prompt
 
-### 1. Download the Project
+**1. Download the project.**
 
-Download or clone the GitHub repository:
-
-```bash
+```cmd
 git clone https://github.com/iamartin-tech/AI-Accessibility-Assistant.git
-```
-
-Navigate to the project directory:
-
-```bash
 cd AI-Accessibility-Assistant
 ```
 
-### 2. Create a Virtual Environment
+Alternatively, select **Code > Download ZIP** on GitHub, extract the ZIP, and open Command Prompt in the extracted project folder. If you already have the project, skip the download step.
 
-```bash
-python -m venv venv
+**2. Create a virtual environment.**
+
+```cmd
+py -3.12 -m venv venv
 ```
 
-### 3. Activate the Virtual Environment
+**3. Activate the virtual environment.**
 
-**Windows (Command Prompt):**
-
-```bat
+```cmd
 venv\Scripts\activate
 ```
 
-**Linux/macOS:**
+**4. Verify Python and install dependencies.**
 
-```bash
-source venv/bin/activate
+```cmd
+python --version
+python -m pip install -r requirements.txt
 ```
 
-### 4. Install Dependencies
+**5. Start JARVIS.**
 
-```bash
-pip install -r requirements.txt
-```
-
-### 5. Run the Application
-
-```bash
+```cmd
 python aiproject.py
 ```
 
-The application should initialize and announce:
+Wait for the startup message, **Jarvis is online**, and the main menu. Type a menu number and press Enter, or use a voice command.
 
-> Jarvis is online.
+For subsequent sessions, open Command Prompt in the project folder, activate the existing virtual environment, and run `python aiproject.py`. You do not need to reinstall dependencies each time.
 
-## Voice Commands
+### Linux / macOS
 
-The application supports the following spoken commands:
+```bash
+git clone https://github.com/iamartin-tech/AI-Accessibility-Assistant.git
+cd AI-Accessibility-Assistant
+python3.12 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+python aiproject.py
+```
 
-| Command | Description |
-|---|---|
-| Jarvis list documents | Lists stored documents |
-| Jarvis select a document | Prompts for a document name or number |
-| Jarvis read | Begins the document-reading process |
-| Jarvis store a document | Starts the document storage process |
-| Jarvis help | Provides information about available commands |
-| Jarvis exit | Closes the application |
+On Ubuntu/Debian, PortAudio development libraries and eSpeak may be needed:
 
-### Keyboard Exit Commands
+```bash
+sudo apt install portaudio19-dev python3-dev espeak-ng
+```
 
-When entering commands **by keyboard**, the application recognizes exit commands without requiring the wake word:
+On macOS, installing PortAudio with Homebrew (`brew install portaudio`) may be necessary. Python 3.12 must already be installed. Platform-specific setup may vary; the final Windows development environment is the primary reference.
 
-- `0`
-- `exit`
-- `quit`
-- `close`
-- `stop program`
-- `shutdown`
+## Application Usage
 
-**For voice commands, say “Jarvis” before the command**, such as “Jarvis exit.”
+| Keyboard | Voice command | Function |
+|---|---|---|
+| 1 | Jarvis store document | Enter and save a new document |
+| 2 | Jarvis import file | Import a UTF-8 text file |
+| 3 | Jarvis list documents | List saved documents |
+| 4 | Jarvis select document | Select a document by name or number |
+| 5 | Jarvis show document | Display the selected document |
+| 6 | Jarvis read | Read the selected document aloud |
+| 7 | Jarvis delete document | Delete a document after confirmation |
+| 8 | Jarvis status | Display accessibility status |
+| 9 | Jarvis help | Display the command menu |
+| 10 | Jarvis search documents | Search document names and contents |
+| 11 | Jarvis export document | Export the selected document |
+| 0 | Jarvis exit | Close the application |
 
-## Document Storage
+When JARVIS asks a follow-up question, type the response and press Enter or speak the response directly. The wake word is not required for follow-up answers.
 
-The application uses a JSON file to store documents.
+### Store a Document
 
-Example file: `documents.json`
+1. Enter `1` or say `Jarvis store document`.
+2. Provide a document name.
+3. Enter or dictate the document content.
+4. Type `END` on a separate line or say `FINISHED` to save it.
+
+### Import a Document
+
+1. Enter `2` or say `Jarvis import file`.
+2. Enter the path to a UTF-8 text file, such as `sampledoc.txt` from the project directory.
+3. Provide a document name or press Enter to use the suggested filename without its extension.
+4. Confirm replacement if a document with that name already exists.
+
+Empty and whitespace-only files are rejected.
+
+### Select, Display, and Read a Document
+
+Enter `3` to list documents, then `4` to select one by name or number. Enter `5` to display its contents or `6` to read it aloud. If no document is selected, JARVIS prompts for a selection.
+
+### Search Documents
+
+1. Enter `10` or say `Jarvis search documents`.
+2. Provide a word or phrase, such as `sample`.
+3. Review the displayed and spoken matching document names.
+4. Use option `4` to select a matching document if desired.
+
+Search is case-insensitive and supports partial matches in document names and contents. It does not modify stored documents or change the selected document.
+
+### Export a Document
+
+1. Select an existing document using option `4`.
+2. Enter `11` or say `Jarvis export document`.
+3. Enter a destination filename, such as `exported_document.txt`, or a complete path to a file in an existing directory.
+4. If the file already exists, enter `yes` to replace it or `no` to cancel.
+5. Open the exported file in a text editor to view its contents.
+
+The `.txt` extension is added automatically if no extension is supplied. Other extensions are rejected. Relative paths are resolved from the current working directory.
+
+### Delete a Document and Exit
+
+Enter `7`, select the document to delete, and confirm with `yes`. Enter `0` or say `Jarvis exit` to close the application.
+
+## Document Storage and Recovery
+
+JARVIS stores documents locally in `documents.json` beside `aiproject.py`. The file is created automatically when documents are saved.
 
 ```json
 {
-    "sample doc text": "Hello, this is a sample document.",
-    "sample": "This document demonstrates text storage.",
-    "AI Overview": "Artificial intelligence supports speech recognition and other applications."
+    "Sample Document": "This is an example document.",
+    "Project Notes": "Notes about the JARVIS project."
 }
 ```
 
-Documents can be accessed through the application's voice or keyboard interface. The local `documents.json` file is excluded from Git tracking to avoid publishing stored document contents.
+| File | Purpose |
+|---|---|
+| `documents.json` | Current document collection |
+| `documents.json.tmp` | Temporary file used during saving |
+| `documents.json.bak` | Previous valid storage version |
+| `documents.json.bak.tmp` | Temporary backup file |
+| `documents.json.corrupt-*` | Preserved damaged storage files |
 
-## Testing Procedures
+When saving, the application writes a temporary file before replacing the primary storage file. A previous valid version is retained as a backup. If the primary file is missing or invalid, JARVIS attempts to load the backup. If neither can be loaded, the application starts with an empty collection. Invalid JSON in the primary file is preserved before a successful subsequent replacement.
 
-The following steps can be used to verify the application's functionality.
+Recovery is limited to the previous valid backup and may not include the most recent changes. Do not deliberately corrupt your real document storage to test recovery.
 
-### Test 1: Application Startup
+## Software Design
 
-1. Open the project.
-2. Run `aiproject.py`.
-3. Verify that the application initializes.
-4. Confirm that "Jarvis is online" is announced.
+The application separates command interpretation, document operations, storage, and speech processing into functions. Keyboard input, microphone input, and speech output use background threads and queues, while the main thread dispatches commands.
 
-**Expected result:** The application starts without errors.
+```mermaid
+flowchart TD
+    A[Keyboard input] --> C[Command queue]
+    B[Voice input] --> C
+    C --> D[Command interpreter]
+    D --> E[Document operations]
+    E --> F[JSON storage and backup]
+    E --> G[Text file import and export]
+    E --> H[Console output]
+    E --> I[Text-to-speech queue]
+    I --> J[Speech output]
+```
 
-### Test 2: Document Listing
+## Project Structure
 
-1. Activate the voice interface.
-2. Say "Jarvis list documents."
-3. Verify that stored documents are listed.
+```text
+AI-Accessibility-Assistant/
+|-- aiproject.py
+|-- requirements.txt
+|-- requirements.md
+|-- README.md
+|-- .gitignore
+|-- sampledoc.txt
+|-- Docs/
+|-- screenshots/
+`-- tests/
+    |-- __init__.py
+    |-- test_commands.py
+    |-- test_documents.py
+    |-- test_search.py
+    `-- test_export.py
+```
 
-**Expected result:** The application identifies available documents.
+The `Docs` folder contains project documentation, including the planning document, installation guide, and AI usage log. The `screenshots` folder contains application and testing evidence. Local environments and private storage files should not be committed.
 
-### Test 3: Document Selection and Reading
+## Testing
 
-1. Enter `4` or say "Jarvis select a document."
-2. Select a document by its displayed number or name.
-3. Enter `6` or say "Jarvis read."
-4. Listen to the spoken output.
+Activate the virtual environment before running tests from the project directory.
 
-**Expected result:** The selected document is read aloud.
+```cmd
+python -m unittest discover -s tests -v
+```
 
-### Test 4: Keyboard Input
+Individual test modules can also be executed:
 
-1. Start the application.
-2. Type `3` and press Enter.
-3. Verify that the command is processed.
+```cmd
+python -m unittest tests.test_commands -v
+python -m unittest tests.test_documents -v
+python -m unittest tests.test_search -v
+python -m unittest tests.test_export -v
+```
 
-**Expected result:** The application responds to keyboard input.
+| Test module | Planned test count | Coverage |
+|---|---:|---|
+| test_commands.py | 14 | Keyboard and voice command interpretation |
+| test_documents.py | 14 | Document lookup, file reading, JSON persistence and invalid storage |
+| test_search.py | 11 | Search matching, empty input and command interpretation |
+| test_export.py | 9 | File creation, UTF-8, overwrite protection, invalid paths and cancellation |
+| **Total** | **48** | **Automated tests across the four modules** |
 
-### Test 5: Accessibility Status
+The automated tests use temporary files and mocked speech where appropriate. Run the complete suite to obtain the actual pass/fail results. Microphone and speech output require manual testing.
 
-1. Start the application.
-2. Type `8` and press Enter.
-3. Review the reported keyboard, microphone, and text-to-speech status.
+### Manual Testing
 
-**Expected result:** The application reports its accessibility features.
+| Test | Expected result |
+|---|---|
+| Start application | Startup message and menu appear |
+| Store and import documents | Documents are saved and selected |
+| Import empty file | File is rejected |
+| List and select documents | Correct names and selection are displayed |
+| Display and read document | Content is displayed and read aloud |
+| Search by name or content | Matching documents are returned regardless of case |
+| Search with no matches or blank input | Appropriate feedback is provided |
+| Export document | UTF-8 text file contains the selected content |
+| Decline overwrite | Existing exported file is unchanged |
+| Delete document | Document is removed after confirmation |
+| Restart application | Saved documents remain available |
+| Recovery using isolated test storage | Previous valid backup loads when primary storage is invalid |
+| Accessibility status and voice commands | Available input methods are reported and voice commands work when configured |
+| Exit | Application closes |
 
-### Test 6: Exit Command
+## Screenshots
 
-1. Start the application.
-2. Type `0` or say "Jarvis exit."
-3. Verify that the application terminates.
+### Application Startup
 
-**Expected result:** The application closes without a fatal Python error.
+![Application Startup](screenshots/Application%20Startup.png)
+
+### Document Selection
+
+![Document Selection](screenshots/Document%20Selection.png)
+
+### Document Display, Accessibility Status, and Exit
+
+![Document Display and Accessibility Status](screenshots/Document%20Show_Accessibility%20Status_App%20Close.png)
+
+Additional screenshots of the search, export, input validation, and automated testing are located in the [screenshots folder](screenshots/).
+
+## AI-Assisted Development
+
+ChatGPT was used to assist with project planning, requirements refinement, implementation suggestions, debugging, test development, and documentation. The development process included reviewing generated code, integrating changes into the existing application, and executing tests in the local development environment.
+
+The project planning document and AI usage log in [Docs](Docs/) provide additional information about the development process. Functional and nonfunctional requirements are documented in [requirements.md](requirements.md).
 
 ## Troubleshooting
 
-### Missing Python Packages
+| Problem | Recommended action |
+|---|---|
+| Python command not recognized | Install Python 3.12 and verify the Windows Python launcher with `py -0p`. |
+| Virtual environment not found | Create it using `py -3.12 -m venv venv` from the project directory. |
+| PyAudio installation fails | Verify that the virtual environment uses Python 3.12 rather than Python 3.14. |
+| Missing Python modules | Activate the virtual environment and rerun `python -m pip install -r requirements.txt`. |
+| Microphone unavailable | Check microphone permissions and audio settings, or use keyboard commands. |
+| Speech recognition unavailable | Check internet access or use keyboard commands. |
+| No spoken output | Check system audio and the operating system speech engine. |
+| File import fails | Verify the path, permissions, and UTF-8 encoding. |
+| Export fails | Verify the destination directory exists and is writable. |
+| Storage warning appears | Preserve the storage and backup files before attempting manual recovery. |
 
-If Python reports missing dependencies, run:
+## Privacy and Limitations
 
-```bash
-pip install -r requirements.txt
-```
+Documents are stored locally in unencrypted JSON files. Voice recognition uses Google's online recognition service, so spoken audio may be transmitted to that service. Keyboard input does not require online speech recognition. Avoid storing or dictating sensitive information without appropriate safeguards.
 
-### Microphone Not Working
+The current version uses a console interface and supports plain-text document import and export. Voice recognition depends on microphone quality, internet access, and service availability. The application is intended for single-user local operation.
 
-- Verify that the microphone is connected.
-- Check operating system microphone permissions.
-- Confirm that the correct audio input device is selected.
-- Ensure that the required audio libraries are installed.
+## Future Enhancements
 
-### Text-to-Speech Not Working
-
-- Check speaker or headphone connections.
-- Verify that the system audio is enabled.
-- Confirm that the text-to-speech dependencies are installed.
-
-### Speech Recognition Problems
-
-- Check the internet connection if online recognition is used.
-- Speak clearly and minimize background noise.
-- Try keyboard input if speech recognition is unavailable.
-
-## Development Environment
-
-The project was developed using:
-
-- Eclipse IDE
-- PyDev
-- Python
-
-The application uses Python libraries for speech recognition and text-to-speech functionality.
-
-## Project Objectives
-
-The primary objectives of this project are to:
-
-1. Develop a Python application supporting voice interaction.
-2. Provide keyboard input as an alternative interface.
-3. Implement document storage and retrieval.
-4. Use text-to-speech technology to read documents aloud.
-5. Explore accessibility-focused software development.
-
-## Future Improvements
-
-Potential improvements include:
-
-- A graphical user interface
-- Additional voice commands
-- Improved offline speech recognition
-- Support for additional document formats
-- More advanced document searching
-
-## Application Screenshots
-
-The following screenshots demonstrate the main features of the JARVIS Document Assistant.
-
-### 1. Application Startup
-
-The application initializes its speech system, microphone, and keyboard input. The main menu displays the available commands for managing documents.
-
-![JARVIS Application Startup](screenshots/Application%20Startup.png)
-
-### 2. Document Selection
-
-JARVIS displays stored documents and allows users to select a document by its name or number using keyboard input or voice commands.
-
-![JARVIS Document Selection](screenshots/Document%20Selection.png)
-
-### 3. Document Display, Accessibility Status, and Shutdown
-
-JARVIS displays document content, reports the availability of accessibility features, and closes successfully when the user exits the application.
-
-![JARVIS Accessibility and Shutdown](screenshots/Document%20Show_Accessibility%20Status_App%20Close.png)
+- Graphical desktop interface.
+- Offline speech recognition.
+- PDF and Word document support.
+- Document editing and categorization.
+- Additional accessibility settings.
+- Multiple backup versions and enhanced data protection.
 
 ## Author
 
-Ian Martin
+Ian Martin  
+Lamar University  
+COSC 4272 — Senior Assessment
 
-Bachelor of Science in Computer and Information Sciences
-
-Lamar University
-
-GitHub: https://github.com/iamartin-tech
-
-Portfolio: https://iamartin-tech.github.io/github-portfolio/
+- [GitHub Repository](https://github.com/iamartin-tech/AI-Accessibility-Assistant)
+- [Professional Portfolio](https://iamartin-tech.github.io/github-portfolio/)
