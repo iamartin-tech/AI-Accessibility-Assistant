@@ -42,6 +42,15 @@ error handling, and technical documentation.
 | FR-15 | The system shall allow users to search documents by name or content. | Planned |
 | FR-16 | The system shall allow users to export documents as text files. | Planned |
 | FR-17 | The system shall provide improved document storage recovery. | Planned |
+| FR-18 | Graphical User Interface | The system shall provide a graphical desktop interface for document management. |
+| FR-19 | Graphical Document Management | The system shall allow users to create, import, select, preview, search, export, and delete documents through the graphical interface. |
+| FR-20 | Graphical Text-to-Speech | The system shall allow users to initiate document reading through the graphical interface. |
+| FR-21 | Stop Reading | The system shall allow users to interrupt active text-to-speech playback. |
+| FR-22 | Restart Reading | The system shall allow users to restart reading the selected document from the beginning. |
+| FR-23 | Windows Executable | The system shall provide a packaged Windows executable that does not require a separate Python installation. |
+| FR-24 | Graphical Status Feedback | The system shall provide visual feedback for document operations, reading status, and application errors. |
+| FR-25 | Shared Document Storage | The graphical and console applications shall use the same document storage format and share stored documents when launched from the same project directory. |
+
 
 ## 3. Non-Functional Requirements
 
@@ -61,6 +70,13 @@ error handling, and technical documentation.
 | NFR-12 | Documentation | The project shall provide installation, usage, requirements, and development documentation. |
 | NFR-13 | Version Control | Development changes shall be maintained through meaningful GitHub commits. |
 | NFR-14 | Error Handling | The system shall provide understandable feedback when an operation fails. |
+| NFR-15 | Usability | The graphical interface shall provide clearly labeled buttons, readable text, and organized navigation. |
+| NFR-16 | Responsiveness | Text-to-speech operations shall run separately from the graphical interface to maintain interface responsiveness. |
+| NFR-17 | Compatibility | The packaged desktop executable shall support Windows environments. |
+| NFR-18 | Distribution | The compiled Windows application shall be available through GitHub Releases. |
+| NFR-19 | Maintainability | The graphical interface shall reuse existing document management and storage functions from the core Python application. |
+| NFR-20 | Playback Control | The application shall prevent overlapping text-to-speech playback when reading is restarted. |
+
 
 ## 4. System Assumptions
 
@@ -77,46 +93,53 @@ error handling, and technical documentation.
 - Users understand that spoken input is processed through Google's
   online speech recognition service.
 
-## 5. System Scope
+  ### Additional Assumptions
 
-### 5.1 In Scope
+- Users of the graphical application have access to a mouse
+  and keyboard.
+- Windows users may download the packaged executable instead
+  of installing Python and its dependencies.
+- Users have permission to create and modify files in the
+  application directory.
+- Users will operate only one instance of the application
+  when accessing the same document storage file.
 
-The project includes:
+## Project Scope
 
-- Console-based user interaction
-- Voice command recognition
-- Keyboard command processing
-- Text-to-speech functionality
+### In Scope
+
+- Keyboard-based console interaction
+- Voice-activated console commands
+- Graphical desktop interface
 - Document creation and storage
-- Plain-text document importing
+- Plain-text document import
 - Document listing and selection
-- Document display and reading
-- Document deletion
+- Document preview
+- Case-insensitive document search
+- Text-to-speech document reading
+- Stop and restart reading controls in the graphical interface
+- Document export
+- Document deletion with confirmation
 - Persistent JSON storage
-- Accessibility status reporting
-- Error handling and input validation
-- Application help and shutdown
-- Planned document search functionality
-- Planned document export functionality
-- Planned storage recovery improvements
+- Automatic backup and recovery
+- Input validation and error handling
 - Automated and manual software testing
-- AI-assisted development documentation
-- GitHub version control
+- Standalone Windows executable
+- Application distribution through GitHub Releases
+- AI-assisted software development and documentation
 
-### 5.2 Out of Scope
+### Out of Scope
 
-The current project does not include:
-
-- A graphical desktop user interface
-- A standalone Windows executable or installer
-- Mobile application development
+- Voice-activated commands within the graphical interface
 - Cloud-based document storage
-- Multi-user authentication
-- User account management
-- Document encryption
-- Direct PDF or Microsoft Word document processing
-- Offline speech recognition
-- Database server integration
+- User authentication and account management
+- Multi-user document management
+- PDF and Microsoft Word document processing
+- Mobile application development
+- Web-based application development
+- Simultaneous access to shared document storage by multiple
+  application instances
+
 
 These features may be considered for future application versions.
 
@@ -131,6 +154,14 @@ These features may be considered for future application versions.
 - The current application stores documents as plain text within JSON.
 - Development must remain within the available project schedule.
 
+  ### Additional Constraints
+
+- The packaged executable is intended for Windows.
+- The executable is not digitally signed and may generate a Windows SmartScreen warning.
+- Voice-activated commands are currently limited to the console application.
+- Restarting text-to-speech begins reading the selected document from the beginning rather than resuming playback.
+- The graphical and console applications should not modify the same document storage file simultaneously.
+
 ## 7. Acceptance Criteria
 
 The application will be considered successful when:
@@ -144,21 +175,37 @@ The application will be considered successful when:
 - Completed application enhancements are verified through testing.
 - Installation and usage instructions are accurate.
 - AI-assisted development interactions are documented.
-- The GitHub repository contains the required source code,
-  documentation, and development history.
+- The GitHub repository contains the required source code, documentation, and development history.
 
-## 8. Future Enhancements
+  ### Graphical Application Acceptance Criteria
 
-Potential future enhancements include:
+- The graphical application launches successfully.
+- Users can create, import, select, preview, search, export, and delete documents.
+- Users can initiate text-to-speech reading.
+- Users can stop active text-to-speech playback.
+- Users can restart reading a selected document.
+- Restarting playback does not produce overlapping speech.
+- The graphical interface remains responsive during reading.
+- Stored documents remain available after restarting the application.
+- The Windows executable launches without requiring a separate Python installation.
+- The executable operates outside the original development directory.
+- The original console application remains available.
+- Application documentation identifies current limitations and future development opportunities.
 
-- A modern graphical desktop interface
-- Configurable application settings
-- Customizable speech speed and volume
-- Light and dark application themes
-- PDF and Microsoft Word document support
-- Offline speech recognition
-- Encrypted document storage
-- Standalone Windows executable
-- Windows installation wizard
+
+## Future Enhancements
+
+- Integration of voice-activated commands into the graphical desktop interface.
+- Fully hands-free graphical application navigation.
+- Pause and resume text-to-speech playback.
+- Adjustable speech rate, volume, and voice selection.
+- PDF and Microsoft Word document support.
+- Offline speech recognition.
+- Document categorization and tagging.
+- Advanced document search and filtering.
+- Cloud-based storage and synchronization.
+- Additional automated graphical interface testing.
+- Digitally signed Windows executable.
+- Packaged applications for Linux and macOS.
 
 These enhancements are outside the scope of the current submission.
