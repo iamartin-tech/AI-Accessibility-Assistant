@@ -1,6 +1,44 @@
 
 # JARVIS Document Assistant
 
+## Quick Start - Windows Desktop Application
+
+The JARVIS Document Assistant is available as a standalone Windows
+desktop application. A separate Python installation is not required
+when using the packaged executable.
+
+### Download
+
+[Download JARVIS v2.0.0 for Windows](https://github.com/iamartin-tech/AI-Accessibility-Assistant/releases/tag/v2.0.0)
+
+### Launch Instructions
+
+1. Open the release page using the download link above.
+2. Download `JARVIS.exe` from the Assets section.
+3. Create a dedicated folder named `JARVIS`.
+4. Move the downloaded executable into the folder.
+5. Double-click `JARVIS.exe` to launch the application.
+
+The application automatically creates its local document storage
+file when documents are saved.
+
+### Available Application Versions
+
+| Version | Interface | Input Methods |
+|---|---|---|
+| Windows Desktop Executable | Graphical | Mouse and keyboard |
+| Python Desktop Application | Graphical | Mouse and keyboard |
+| Original Console Application | Console | Keyboard and voice commands |
+
+Voice-activated commands remain available in the original console
+application. Integration of voice-activated commands into the
+graphical desktop interface is planned for future development.
+
+### Desktop Application Preview
+
+![JARVIS Desktop Application](screenshots/GUI_Dashboard.png)
+
+
 ## Project Overview
 
 JARVIS is a Python-based, voice- and keyboard-accessible document management application. It allows users to store, import, organize, search, display, read aloud, export, and delete text documents through a console interface.
