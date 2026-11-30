@@ -5,7 +5,7 @@
 
 JARVIS is a Python-based, voice- and keyboard-accessible document management application. It allows users to store, import, organize, search, display, read aloud, export, and delete text documents through a console interface.
 
-The application was expanded for the COSC 4272 Senior Assessment AI-Assisted Software Development Project. The project demonstrates the use of artificial intelligence throughout requirements analysis, software design, implementation, debugging, testing, and documentation.
+The project demonstrates the use of artificial intelligence throughout requirements analysis, software design, implementation, debugging, testing, and documentation.
 
 ## Features
 
