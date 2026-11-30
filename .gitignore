@@ -36,3 +36,15 @@ Thumbs.db
 
 # Log files
 *.log
+
+# Document storage backups and recovery files
+documents.json.bak
+documents.json.bak.tmp
+documents.json.corrupt-*
+
+# Local source code backup
+aiproject_backup.py
+
+# Temporary testing files
+exported_document.txt
+whitespace_test.txt
