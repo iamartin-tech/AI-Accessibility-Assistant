@@ -113,33 +113,70 @@ def read_document_aloud(text: str, chunk_size: int=850) -> None:
         speak(text[start:start + chunk_size])
 
 
+def read_document_storage(path: Path) -> dict[str, str]:
+    """Read and validate a JSON document collection."""
+    with path.open("r", encoding="utf-8") as file:
+        data = json.load(file)
+    if not isinstance(data, dict):
+        raise ValueError("Storage file must contain a JSON object")
+    return {str(name): str(content) for name, content in data.items()}
+
+
 def load_documents() -> None:
     global documents
+    backup = DOCUMENT_FILE.with_suffix(".json.bak")
     try:
-        with DOCUMENT_FILE.open("r", encoding="utf-8") as file:
-            data = json.load(file)
-        if not isinstance(data, dict):
-            raise ValueError("Storage file must contain a JSON object")
-        documents = {str(name): str(content) for name, content in data.items()}
+        documents = read_document_storage(DOCUMENT_FILE)
+        return
     except FileNotFoundError:
         documents = {}
-    except (json.JSONDecodeError, ValueError, OSError) as error:
+    except (ValueError, OSError) as error:
         documents = {}
         print(f"Warning: documents could not be loaded: {error}")
 
+    try:
+        documents = read_document_storage(backup)
+        print("Recovered documents from the last valid backup.")
+    except FileNotFoundError:
+        pass
+    except (ValueError, OSError) as error:
+        print(f"Warning: backup could not be loaded: {error}")
+
 
 def save_documents() -> bool:
+    """Save atomically and retain the previous valid storage version."""
+    temporary = DOCUMENT_FILE.with_suffix(".json.tmp")
+    backup = DOCUMENT_FILE.with_suffix(".json.bak")
+    backup_temp = DOCUMENT_FILE.with_suffix(".json.bak.tmp")
     try:
-        # Write to a temporary file first to avoid leaving truncated JSON.
-        temporary = DOCUMENT_FILE.with_suffix(".json.tmp")
         with temporary.open("w", encoding="utf-8") as file:
             json.dump(documents, file, indent=4, ensure_ascii=False)
+
+        if DOCUMENT_FILE.exists():
+            try:
+                read_document_storage(DOCUMENT_FILE)
+            except ValueError:
+                # Preserve damaged data before replacing it.
+                damaged = DOCUMENT_FILE.with_name(
+                    f"{DOCUMENT_FILE.name}.corrupt-{time.time_ns()}"
+                )
+                shutil.copy2(DOCUMENT_FILE, damaged)
+            else:
+                shutil.copy2(DOCUMENT_FILE, backup_temp)
+                backup_temp.replace(backup)
+
         temporary.replace(DOCUMENT_FILE)
         return True
-    except OSError as error:
+    except (OSError, ValueError) as error:
         print(f"Unable to save documents: {error}")
         speak("I could not save the document storage file.")
         return False
+    finally:
+        for path in (temporary, backup_temp):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def find_document_name(requested_name: str) -> Optional[str]:
@@ -310,10 +347,12 @@ Say "Jarvis" followed by a command, or type a menu number.
 8. Show accessibility status
 9. Show this help menu
 10. Search stored documents
+11. Export the selected document
 0. Exit
 Voice examples:
 Jarvis list documents
 Jarvis search documents
+Jarvis export document
 Jarvis read
 Jarvis exit
 ============================================================
@@ -327,13 +366,15 @@ def interpret_command(text: str) -> str:
     exact = {
         "0": "exit", "1": "store", "2": "import", "3": "list",
         "4": "select", "5": "show", "6": "read", "7": "delete",
-        "8": "status", "9": "help", "10": "search",
+        "8": "status", "9": "help", "10": "search", "11": "export",
         "quit": "exit", "close": "exit", "stop": "exit",
         "menu": "help", "shutdown": "exit",
         "stop program": "exit"
     }
     if normalized in exact:
         return exact[normalized]
+    if "export" in normalized:
+        return "export"
     if "search" in normalized or normalized == "find documents":
         return "search"
     if "store" in normalized or "save document" in normalized:
@@ -541,6 +582,60 @@ def read_selected_document() -> None:
     read_document_aloud(documents[name])
 
 
+def export_text_file(content: str, destination: Path,
+                     overwrite: bool = False) -> bool:
+    """Write UTF-8 text without overwriting unless authorized."""
+    try:
+        with destination.open("w" if overwrite else "x", encoding="utf-8") as file:
+            file.write(content)
+        return True
+    except (OSError, ValueError) as error:
+        print(f"Unable to export document: {error}")
+        return False
+
+
+def export_document() -> None:
+    """Export the selected document to a user-specified text file."""
+    name = get_selected_document_name()
+    if name is None:
+        return
+    path_text = get_information(
+        "Enter the destination path and filename for the exported text document.",
+        allow_empty=True
+    ).strip().strip('"').strip("'")
+    if not path_text.strip():
+        speak("Export cancelled. A destination is required.")
+        return
+    try:
+        destination = Path(path_text).expanduser()
+        if destination.is_dir():
+            speak("Please provide a filename, not a directory.")
+            return
+        if not destination.suffix:
+            destination = destination.with_suffix(".txt")
+        if destination.suffix.casefold() != ".txt":
+            speak("Please provide a filename ending in dot txt.")
+            return
+        overwrite = False
+        if destination.exists():
+            confirmation = get_information(
+                "That file already exists. Say or type yes to overwrite it.",
+                preserve_case=False
+            )
+            if confirmation not in {"yes", "y"}:
+                speak("Export cancelled. The existing file was not changed.")
+                return
+            overwrite = True
+        if export_text_file(documents[name], destination, overwrite):
+            print(f"Export location: {destination.absolute()}")
+            speak(f"Document {name} was exported successfully.")
+        else:
+            speak("The document could not be exported.")
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Export error: {error}")
+        speak("The export destination is invalid.")
+
+
 def delete_document() -> None:
     global current_doc
     if not documents:
@@ -596,7 +691,8 @@ def execute_command(raw_command: str) -> bool:
         "delete": delete_document,
         "status": show_accessibility_status,
         "help": show_menu,
-        "search": search_documents
+        "search": search_documents,
+        "export": export_document
     }
     action = actions.get(command)
     if action:
