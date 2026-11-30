@@ -1,11 +1,9 @@
 """JARVIS Document Assistant.
-
 Voice and keyboard accessible document management with persistent JSON storage.
 On Windows, a final hard-exit safeguard prevents CPython from crashing when
 Eclipse's console leaves a daemon keyboard thread blocked inside input().
 """
 from __future__ import annotations
-
 import json
 import os
 import platform
@@ -17,17 +15,14 @@ import threading
 import time
 from pathlib import Path
 from typing import Dict, Optional, Tuple
-
 import pyttsx3
 import speech_recognition as sr
-
 APP_NAME = "JARVIS Document Assistant"
 WAKE_WORD = "jarvis"
 DOCUMENT_FILE = Path(__file__).with_name("documents.json")
 VOICE_LISTEN_TIMEOUT = 2
 VOICE_PHRASE_LIMIT = 20
 AMBIENT_NOISE_DURATION = 0.7
-
 documents: Dict[str, str] = {}
 current_doc: Optional[str] = None
 command_queue: queue.Queue[Tuple[str, str]] = queue.Queue()
@@ -223,7 +218,6 @@ def voice_listener_worker() -> None:
 
 def keyboard_listener_worker() -> None:
     """Keep keyboard input active while the main thread processes commands.
-
     input() cannot be reliably interrupted in the Eclipse console; shutdown
     therefore has a Windows-specific final safeguard in main().
     """
@@ -235,10 +229,8 @@ def keyboard_listener_worker() -> None:
         except KeyboardInterrupt:
             command_queue.put(("keyboard", "exit"))
             return
-
         if shutdown_event.is_set():
             return
-
         # Allow empty responses during document input prompts.
         if awaiting_response_event.is_set():
             response_queue.put(("keyboard", typed_text))
@@ -308,7 +300,6 @@ def show_menu() -> None:
                  JARVIS DOCUMENT ASSISTANT
 ============================================================
 Say "Jarvis" followed by a command, or type a menu number.
-
 1. Store a new document
 2. Import a text file
 3. List stored documents
@@ -318,9 +309,13 @@ Say "Jarvis" followed by a command, or type a menu number.
 7. Delete a document
 8. Show accessibility status
 9. Show this help menu
+10. Search stored documents
 0. Exit
-
-Voice examples: Jarvis list documents / Jarvis read / Jarvis exit
+Voice examples:
+Jarvis list documents
+Jarvis search documents
+Jarvis read
+Jarvis exit
 ============================================================
 """)
 
@@ -332,12 +327,15 @@ def interpret_command(text: str) -> str:
     exact = {
         "0": "exit", "1": "store", "2": "import", "3": "list",
         "4": "select", "5": "show", "6": "read", "7": "delete",
-        "8": "status", "9": "help", "quit": "exit",
-        "close": "exit", "stop": "exit", "menu": "help",
-        "shutdown": "exit", "stop program": "exit"
+        "8": "status", "9": "help", "10": "search",
+        "quit": "exit", "close": "exit", "stop": "exit",
+        "menu": "help", "shutdown": "exit",
+        "stop program": "exit"
     }
     if normalized in exact:
         return exact[normalized]
+    if "search" in normalized or normalized == "find documents":
+        return "search"
     if "store" in normalized or "save document" in normalized:
         return "store"
     if "import" in normalized or "load file" in normalized:
@@ -395,59 +393,45 @@ def store_document() -> None:
 def import_document() -> None:
     """Import and store a UTF-8 plain-text document."""
     global current_doc
-
     path_text = get_information(
         "What is the complete path to the text file?"
     )
-
     if not path_text:
         speak("A file path is required.")
         return
-
     content = read_text_file(path_text)
-
     # Reject empty files and whitespace-only documents.
     if not content.strip():
         speak("I could not import that file, or the file was empty.")
         return
-
     # Use the original filename as the suggested document name.
     suggested = Path(
         path_text.strip().strip('"').strip("'")
     ).stem
-
     name = get_information(
         f"What should I call this document? "
         f"Press ENTER to use {suggested}, "
         f"or provide a different name.",
         allow_empty=True
     ) or suggested
-
     existing = find_document_name(name)
-
     if existing:
         confirmation = get_information(
             f"{existing} already exists. "
             f"Say or type yes to replace it.",
             preserve_case=False
         )
-
         if confirmation not in {"yes", "y"}:
             speak("The existing document was not changed.")
             return
-
         name = existing
-
     old = documents.get(name)
     documents[name] = content
-
     if save_documents():
         current_doc = name
         speak(f"{name} has been imported, saved, and selected.")
-
     elif old is None:
         documents.pop(name, None)
-
     else:
         documents[name] = old
 
@@ -461,6 +445,52 @@ def list_documents() -> None:
         marker = " (selected)" if name == current_doc else ""
         print(f"{number}. {name}{marker}", flush=True)
         speak(name)
+
+
+def find_matching_documents(keyword: str) -> list[str]:
+    """Return documents matching a name or content keyword."""
+    keyword = keyword.strip().casefold()
+    if not keyword:
+        return []
+    matches = []
+    for name, content in documents.items():
+        if (
+            keyword in name.casefold()
+            or keyword in content.casefold()
+        ):
+            matches.append(name)
+    return matches
+
+
+def search_documents() -> None:
+    """Search stored documents using keyboard or voice input."""
+    if not documents:
+        speak("There are no stored documents to search.")
+        return
+    keyword = get_information(
+        "What word or phrase would you like to search for?",
+        allow_empty=True
+    )
+    if not keyword.strip():
+        speak("A search keyword is required.")
+        return
+    matches = find_matching_documents(keyword)
+    if not matches:
+        speak(f"No documents matched {keyword}.")
+        return
+    speak(f"Found {len(matches)} matching documents.")
+    print("\nSearch Results")
+    print("------------------------------")
+    print(f"Search keyword: {keyword}")
+    for number, name in enumerate(documents, start=1):
+        if name in matches:
+            print(f"{number}. {name}")
+            speak(f"Document number {number}: {name}")
+    print("------------------------------")
+    speak(
+        "Use the select document command to select "
+        "one of the matching documents."
+    )
 
 
 def select_document() -> None:
@@ -557,11 +587,16 @@ def execute_command(raw_command: str) -> bool:
         speak("Goodbye.")
         return False
     actions = {
-        "store": store_document, "import": import_document,
-        "list": list_documents, "select": select_document,
-        "show": show_document, "read": read_selected_document,
-        "delete": delete_document, "status": show_accessibility_status,
-        "help": show_menu
+        "store": store_document,
+        "import": import_document,
+        "list": list_documents,
+        "select": select_document,
+        "show": show_document,
+        "read": read_selected_document,
+        "delete": delete_document,
+        "status": show_accessibility_status,
+        "help": show_menu,
+        "search": search_documents
     }
     action = actions.get(command)
     if action:
