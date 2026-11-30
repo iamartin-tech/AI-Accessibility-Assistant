@@ -48,3 +48,11 @@ aiproject_backup.py
 # Temporary testing files
 exported_document.txt
 whitespace_test.txt
+
+# PyInstaller generated files
+*.spec
+build/
+dist/
+
+# Compiled Windows executable
+JARVIS.exe
